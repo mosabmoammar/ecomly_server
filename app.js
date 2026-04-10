@@ -8,6 +8,7 @@ require('dotenv/config');
 
 const app = express();
 const env = process.env;
+const API = env.API_URL;
 
 const dnsServers = env.DNS_SERVERS
     ? env.DNS_SERVERS.split(',').map((server) => server.trim()).filter(Boolean)
@@ -19,14 +20,9 @@ app.use(bodyParser.json());
 app.use(morgan('tiny'));
 app.use(cors());
 
-app.get('/', (req, res) => {
-    return res.status(404).send('Sorry, can\'t find that.')
-});
-app.get('/watch/videos/:id', (req, res) => {
-    return res.json({
-        videoId: req.params.id
-    });
-});
+const authRouter = require('./routes/auth');
+
+app.use(`${API}/`, authRouter);
 
 // Start the server
 const hostname = env.HOST;
